@@ -249,6 +249,19 @@
         "/^(?:gh|ls)cr\\.io\\/linuxserver\\/[^\\s]+$/"
       ],
       "versioning": "regex:^v?(?<major>\\d+)(?:\\.(?<minor>\\d+))?(?:\\.(?<patch>\\d+[A-Za-z0-9]*))?(?:\\.(?<micro>\\d+[A-Za-z0-9]*))?(?:-(?<prerelease>[^-]+))?-ls(?<build>\\d+)$"
+    },
+    {
+      "description": "Skip obsolete Huntarr image without changing its stack",
+      "matchManagers": ["docker-compose"],
+      "matchFileNames": ["servarr/huntarr/compose.yaml"],
+      "matchDepNames": ["huntarr/huntarr"],
+      "matchDatasources": ["docker"],
+      "enabled": false
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["lscr.io/linuxserver/plex"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-[a-f0-9]+-ls(?<revision>\\d+)$"
     }
   ]
 }
