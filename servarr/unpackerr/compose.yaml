@@ -1,6 +1,6 @@
 services:
   unpackerr:
-    image: golift/unpackerr:v0.16.1
+    image: golift/unpackerr:v1.1.0
     container_name: servarr_unpackerr
     volumes:
       - /mnt/unas:/data
@@ -14,7 +14,8 @@ services:
       - UN_RADARR_0_URL=http://servarr.lan:8309
       - UN_RADARR_0_API_KEY=${RADARR_API_KEY}
       - UN_FOLDER_0_PATH=/data/Downloads/Unpackerr
-      - UN_FOLDER_EXTRACT_PATH=/data/Downloads/Unpackerr
+      - UN_FOLDER_0_INTERVAL=1s
       - UN_FOLDER_0_DISABLE_RECURSION=true
-      - UN_FOLDER_MOVE_BACK=true
+      - UN_FOLDER_0_MOVE_BACK=true
+      - UN_WEBSERVER_LISTEN_ADDR=
     network_mode: host
