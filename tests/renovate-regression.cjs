@@ -13,6 +13,18 @@ async function dependency(file) {
   return applyPackageRules({ ...result.deps[0], manager: 'docker-compose', packageFile: file, packageRules: config.packageRules }, 'test');
 }
 (async () => {
+  const compose = 'services:\n  agent:\n    image: henrygd/beszel-agent:0.17.0\n';
+  const extracted = extractPackageFile(compose, 'hermes/monitoring/compose.yaml', {}).deps[0];
+  assert.equal(extracted.depName, 'henrygd/beszel-agent');
+  // Simulate a future broad Hermes opt-in: the specific exclusion must still win.
+  const rules = [...config.packageRules];
+  rules.splice(1, 0, { matchManagers: ['docker-compose'], matchFileNames: ['hermes/**'], enabled: true });
+  const apply = (file, dep = extracted, manager = 'docker-compose') => applyPackageRules({ ...dep, manager, packageFile: file, packageRules: rules }, 'test');
+  assert.equal((await apply('hermes/monitoring/compose.yaml')).skipReason, 'package-rules', 'Hermes Beszel agent must remain excluded even with a broad opt-in');
+  assert.notEqual((await apply('tools/beszel/compose.yaml')).skipReason, 'package-rules', 'other hosts retain Beszel updates');
+  assert.notEqual((await apply('hermes/monitoring/compose.yaml', { ...extracted, depName: 'other/image', packageName: 'other/image' })).skipReason, 'package-rules', 'other Hermes images must not match the specific exclusion');
+  assert.notEqual((await apply('hermes/monitoring/Dockerfile', extracted, 'dockerfile')).skipReason, 'package-rules', 'other managers must not match the specific exclusion');
+  console.log('Hermes Beszel scoped exclusion passed');
   for (const file of ['media_servers/plex/compose.yaml', 'storage/plex/compose.yaml']) {
     const dep = await dependency(file);
     assert.equal(dep.packageName, 'lscr.io/linuxserver/plex');

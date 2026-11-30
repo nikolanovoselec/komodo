@@ -262,6 +262,14 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["lscr.io/linuxserver/plex"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-[a-f0-9]+-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "Hermes runs the Beszel agent natively, not in Docker",
+      "matchManagers": ["docker-compose"],
+      "matchFileNames": ["hermes/**"],
+      "matchDepNames": ["henrygd/beszel-agent"],
+      "matchDatasources": ["docker"],
+      "enabled": false
     }
   ]
 }
