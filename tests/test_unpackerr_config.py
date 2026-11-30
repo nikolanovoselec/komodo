@@ -19,6 +19,7 @@ class UnpackerrConfigTest(unittest.TestCase):
         self.assertIn('UN_WEBSERVER_LISTEN_ADDR', env)
         self.assertEqual(env['UN_WEBSERVER_LISTEN_ADDR'], '')
         self.assertEqual(env['UN_FOLDER_0_DISABLE_RECURSION'], 'true')
+        self.assertEqual(env['UN_FOLDER_0_MOVE_BACK'], 'true')
         self.assertNotIn('UN_FOLDER_MOVE_BACK', env)
         self.assertNotIn('UN_FOLDER_EXTRACT_PATH', env)
         self.assertEqual(service['network_mode'], 'host')

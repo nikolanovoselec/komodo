@@ -16,5 +16,6 @@ services:
       - UN_FOLDER_0_PATH=/data/Downloads/Unpackerr
       - UN_FOLDER_0_INTERVAL=1s
       - UN_FOLDER_0_DISABLE_RECURSION=true
+      - UN_FOLDER_0_MOVE_BACK=true
       - UN_WEBSERVER_LISTEN_ADDR=
     network_mode: host
