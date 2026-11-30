@@ -1702,6 +1702,25 @@ run_directory = "tools/bentopdf"
 ##
 
 [[stack]]
+name = "hermes_beszel_agent"
+tags = ["sync"]
+[stack.config]
+server = "hermes"
+run_build = false
+poll_for_updates = false
+auto_update = false
+webhook_enabled = false
+webhook_force_deploy = false
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "hermes/beszel_agent"
+environment = """
+BESZEL_HERMES_KEY = [[BESZEL_HERMES_KEY]]
+"""
+
+##
+
+[[stack]]
 name = "tools_beszel_agent"
 tags = ["sync"]
 [stack.config]

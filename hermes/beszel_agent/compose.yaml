@@ -1,0 +1,14 @@
+services:
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2
+    container_name: hermes_beszel_agent
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      LISTEN: "45876"
+      KEY: ${BESZEL_HERMES_KEY:?Set BESZEL_HERMES_KEY in Komodo}
+    volumes:
+      - beszel_agent_data:/var/lib/beszel-agent
+
+volumes:
+  beszel_agent_data:
