@@ -94,7 +94,7 @@ def test_production_main_enables_all_cache_warmers(monkeypatch):
     monkeypatch.setenv('PIHOLE_API_KEY', 'not-a-real-credential')
     monkeypatch.setitem(sys.modules, 'pihole', types.SimpleNamespace(current=lambda: calls.append('pihole')))
     monkeypatch.setenv('DYNACAT_UNIFI_TOKEN', 'not-a-real-credential')
-    monkeypatch.setitem(sys.modules, 'unifi', types.SimpleNamespace(current=lambda: calls.append('unifi')))
+    monkeypatch.setitem(sys.modules, 'unifi', types.SimpleNamespace(_SOURCE=types.SimpleNamespace(refresh=lambda: calls.append('unifi'))))
     class FakeServer:
         def __enter__(self): return self
         def __exit__(self, *args): calls.append('closed')
