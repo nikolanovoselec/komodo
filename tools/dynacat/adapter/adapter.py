@@ -305,7 +305,7 @@ def main():
         warmers.append(pihole.current)
     if os.environ.get('DYNACAT_UNIFI_TOKEN'):
         import unifi
-        warmers.append(unifi.current)
+        warmers.append(unifi._SOURCE.refresh)
     with make_server(('0.0.0.0', 8090), lambda: collect(api),
                      continuous=True, warmers=warmers) as server:
         server.serve_forever()
