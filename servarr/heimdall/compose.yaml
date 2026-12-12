@@ -1,6 +1,6 @@
 services:
   heimdall:
-    image: lscr.io/linuxserver/heimdall:v2.8.5-ls376
+    image: lscr.io/linuxserver/heimdall:v2.8.5-ls377
     container_name: servarr_heimdall
     #dns:
     #  - 100.64.0.2
