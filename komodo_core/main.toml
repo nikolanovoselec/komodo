@@ -15,6 +15,7 @@ enabled = true
 name = "docker-i"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://docker-i.lan:8120"
 
 ##
@@ -23,6 +24,7 @@ address = "https://docker-i.lan:8120"
 name = "docker-ii"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://docker-ii.lan:8120"
 
 ##
@@ -31,6 +33,7 @@ address = "https://docker-ii.lan:8120"
 name = "docker-iii"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://docker-iii.lan:8120"
 
 ##
@@ -39,6 +42,7 @@ address = "https://docker-iii.lan:8120"
 name = "docker-iv"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://docker-iv.lan:8120"
 
 ##
@@ -47,6 +51,7 @@ address = "https://docker-iv.lan:8120"
 name = "docker-v"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://docker-v.lan:8120"
 
 ##
@@ -55,6 +60,7 @@ address = "https://docker-v.lan:8120"
 name = "docker-vi"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://docker-vi.lan:8120"
 
 ##
@@ -120,6 +126,7 @@ enabled = true
 name = "openziti-fabric-i"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://192.168.99.226:8120"
 
 ##
@@ -128,6 +135,7 @@ address = "https://192.168.99.226:8120"
 name = "openziti-fabric-ii"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://192.168.99.73:8120"
 
 ##
@@ -136,6 +144,7 @@ address = "https://192.168.99.73:8120"
 name = "openziti-fabric-iii"
 tags = ["sync"]
 [server.config]
+enabled = true
 address = "https://192.168.99.68:8120"
 
 ##
@@ -366,7 +375,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "docker-i/aer"
 environment = """
-REG_KEY = [[REG_KEY_DOCKER_I]]
+REG_KEY = [[SWSS_PILOT_DOCKER_I]]
 """
 
 ##
@@ -383,7 +392,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "docker-ii/aer"
 environment = """
-REG_KEY = [[REG_KEY_DOCKER_II]]
+REG_KEY = [[SWSS_PILOT_DOCKER_II]]
 """
 
 ##
@@ -400,7 +409,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "docker-iii/aer"
 environment = """
-REG_KEY = [[REG_KEY_DOCKER_III]]
+REG_KEY = [[SWSS_PILOT_DOCKER_III]]
 """
 
 ##
@@ -417,7 +426,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "docker-iv/aer"
 environment = """
-REG_KEY = [[REG_KEY_DOCKER_IV]]
+REG_KEY = [[SWSS_PILOT_DOCKER_IV]]
 """
 
 ##
@@ -434,7 +443,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "docker-v/aer"
 environment = """
-REG_KEY = [[REG_KEY_DOCKER_V]]
+REG_KEY = [[SWSS_PILOT_DOCKER_V]]
 """
 
 ##
@@ -451,7 +460,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "docker-vi/aer"
 environment = """
-REG_KEY = [[REG_KEY_DOCKER_VI]]
+REG_KEY = [[SWSS_PILOT_DOCKER_VI]]
 """
 
 ##
@@ -1101,7 +1110,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "openziti-i/fabric_router"
 environment = """
-REG_KEY = [[OPENZITI_FABRIC_I]]
+REG_KEY = [[SWSS_PILOT_ER_FABRIC_I]]
 """
 
 ##
@@ -1153,7 +1162,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "openziti-ii/fabric_router"
 environment = """
-REG_KEY = [[OPENZITI_FABRIC_II]]
+REG_KEY = [[SWSS_PILOT_ER_FABRIC_II]]
 """
 
 ##
@@ -1206,7 +1215,7 @@ repo = "nikolanovoselec/komodo"
 webhook_force_deploy = true
 run_directory = "openziti-iii/fabric_router"
 environment = """
-REG_KEY = [[OPENZITI_FABRIC_III]]
+REG_KEY = [[SWSS_PILOT_ER_FABRIC_III]]
 """
 
 ##
