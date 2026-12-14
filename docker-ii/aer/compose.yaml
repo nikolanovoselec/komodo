@@ -28,7 +28,7 @@ services:
       ZITI_DNS_CONFIGURE: "true"
       ZITI_DNS_INTERFACE: eth0
       ZITI_DNS_MODE: domains
-      ZITI_DNS_DOMAINS: pilot.ziti
+      ZITI_DNS_DOMAINS: "lan pilot.ziti"
       ZITI_DNS_UPSTREAM: "udp://192.168.5.162:53,udp://192.168.5.92:53"
       ZITI_DNS_FALLBACK: "192.168.5.162"
       ZITI_DNS_RANGE: 100.96.0.0/16
