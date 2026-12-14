@@ -2017,6 +2017,172 @@ executions = [
 
 ##
 
+[[stack]]
+name = "docker_i_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-i"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_i
+PILOT_NODE=docker-i
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+[[stack]]
+name = "docker_ii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-ii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_ii
+PILOT_NODE=docker-ii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+[[stack]]
+name = "docker_iii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-iii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_iii
+PILOT_NODE=docker-iii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+[[stack]]
+name = "docker_iv_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-iv"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_iv
+PILOT_NODE=docker-iv
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+[[stack]]
+name = "docker_v_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-v"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_v
+PILOT_NODE=docker-v
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+[[stack]]
+name = "docker_vi_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-vi"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_vi
+PILOT_NODE=docker-vi
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+[[action]]
+name = "Pilot Periphery 2.3.4"
+tags = ["sync"]
+[action.config]
+schedule_enabled = false
+run_at_startup = false
+webhook_enabled = false
+file_contents = '''
+// Manual only. Run with a single server name and verify reconnection before the next host.
+const targets = {
+  "openziti-fabric-i": "er-fabric-i",
+  "openziti-fabric-ii": "er-fabric-ii",
+  "openziti-fabric-iii": "er-fabric-iii",
+  "docker-i": "docker-i",
+  "docker-ii": "docker-ii",
+  "docker-iii": "docker-iii",
+  "docker-iv": "docker-iv",
+  "docker-v": "docker-v",
+  "docker-vi": "docker-vi"
+};
+const server = ARGS.server;
+if (typeof server !== "string" || !Object.hasOwn(targets, server)) throw Error("Expected a pilot server");
+if ((await komodo.read("GetVersion", {})).version !== "2.3.4") throw Error("Core version changed");
+const script = String.raw`set -euo pipefail
+umask 077
+test "$(uname -m)" = x86_64
+test "$(hostname -s)" = "$1"
+bin=/usr/local/bin/periphery
+backup=$bin.pre-ziti-2.1.1
+old=e02e125b3b6604926abdd45752453216e597e1c800c83d760e7c66cfc7a50b91
+new=46d50313970aea59d293bbe237648f4becea74e8abc2f30f1bb62b73456fc72e
+verify() { echo "$1  $2" | sha256sum -c --status -; }
+verify "$old" "$bin"
+systemctl is-active --quiet periphery
+exec 9>/run/lock/pilot-periphery.lock
+flock -n 9
+tmp=$(mktemp /usr/local/bin/.periphery.XXXXXXXX)
+trap 'rm -f -- "$tmp"' EXIT
+curl -fsSL --proto '=https' --proto-redir '=https' --max-time 90 --retry 2 https://github.com/moghtech/komodo/releases/download/v2.3.4/periphery-x86_64 -o "$tmp"
+verify "$new" "$tmp"
+chmod 755 "$tmp"
+test "$("$tmp" --version)" = 'periphery 2.3.4'
+if ! test -e "$backup"; then cp -p -- "$bin" "$backup"; fi
+verify "$old" "$backup"
+verify "$old" "$bin"
+sleep 4
+mv -fT -- "$tmp" "$bin"
+if systemctl restart periphery; then
+  for n in {1..20}; do
+    sleep 1
+    if systemctl is-active --quiet periphery && ss -H -lnt 'sport = :8120' | grep -q . && pid=$(pgrep -xo periphery) && verify "$new" "/proc/$pid/exe"; then exit 0; fi
+  done
+fi
+cp -p -- "$backup" "$tmp"
+verify "$old" "$tmp"
+mv -fT -- "$tmp" "$bin"
+systemctl restart periphery
+exit 1`;
+// The transient unit outlives the agent restart. The calling operator verifies the new live process.
+const quoted = "$'" + script.replaceAll("'", "\\'").replaceAll("\n", "\\n") + "'";
+let status = "unset";
+await komodo.execute_server_terminal({
+  server, terminal: "pilot-periphery",
+  command: "systemd-run --unit=pilot-periphery-234 --collect /bin/bash -c " + quoted + " installer " + targets[server],
+  init: { command: "bash", recreate: Types.TerminalRecreateMode.Always },
+}, { onFinish: code => { status = String(code).trim(); } });
+if (status !== "0") throw Error("Could not queue agent update: " + status);
+console.log("Queued", server, "Verify version, service health and Core reconnection.");
+'''
+
 [[action]]
 name = "Docker Cleanup"
 tags = ["sync"]

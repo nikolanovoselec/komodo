@@ -1,0 +1,24 @@
+services:
+  dozzle-agent:
+    image: amir20/dozzle:v11.6.2
+    container_name: "${PILOT_ID:?set PILOT_ID}_dozzle_agent"
+    command: agent
+    environment:
+      DOZZLE_HOSTNAME: "${PILOT_NODE:?set PILOT_NODE}"
+    ports:
+      - "7007:7007/tcp"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2
+    container_name: "${PILOT_ID:?set PILOT_ID}_beszel_agent"
+    network_mode: host
+    environment:
+      LISTEN: "45876"
+      KEY: "${BESZEL_KEY:?set Komodo BESZEL_KEY}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
