@@ -1,25 +1,38 @@
 services:
   autonomous-router:
     container_name: docker_ii_aer
-    image: ghcr.io/nicfragale/autonomous-router:latest
-    pull_policy: always
+    image: ghcr.io/nicfragale/autonomous-router:latest@sha256:eccd043f334ffeaced8f5abd1850d2ea0aa785a518f667e91d4536b21c3b7d71
     restart: unless-stopped
     stop_grace_period: 30s
     network_mode: host
     pid: host
-    cap_add:
-      - NET_ADMIN
+    cap_add: [NET_ADMIN]
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -eu
+        addr=$$(ip -o -4 addr show dev eth0 scope global | awk 'NR==1 {split($$4,a,"/"); print a[1]}')
+        case "$$addr" in 192.168.*) ;; *) exit 1 ;; esac
+        export ADVERTISE_ADDRESS="$$addr:443"
+        if [ "$$TUNNEL_MODE" = none ]; then export ZITI_LINK_ADVERTISE="$$addr"; fi
+        # Keep the one-time enrollment key out of logs and require trusted gateway TLS.
+        sed -e '/Registering router with key:/d' -e 's/reg_response=$$(curl -sfk /reg_response=$$(curl -sfS /' /docker-entrypoint.sh > /tmp/pilot-start.sh
+        exec /bin/bash /tmp/pilot-start.sh run
     environment:
-      - REG_KEY=${REG_KEY}
-      - TUNNEL_MODE=auto
-      - DISABLE_AUTO_UPDATE=true
-      - ZITI_VERSION_OVERRIDE=v1.7.2
-      - HOSTS_ENTRIES=docker-ii.lan
-      - ZITI_DNS_UPSTREAM=udp://192.168.5.162:53
-      - ZITI_DNS_MODE=domains
-      - ZITI_DNS_DOMAINS=lan
+      REG_KEY: "${REG_KEY:?Komodo enrollment key required}"
+      DISABLE_AUTO_UPDATE: "true"
+      ZITI_VERSION_OVERRIDE: v2.0.9
+      TUNNEL_MODE: auto
+      ZITI_LINK_LISTENER_ENABLED: "false"
+      ZITI_DNS_CONFIGURE: "true"
+      ZITI_DNS_INTERFACE: eth0
+      ZITI_DNS_MODE: domains
+      ZITI_DNS_DOMAINS: pilot.ziti
+      ZITI_DNS_RANGE: 100.96.0.0/16
     volumes:
-      - ./ziti_router:/etc/netfoundry
-      - /etc/systemd:/etc/systemd
+      - pilot_router:/etc/netfoundry
+      - /etc/systemd/resolved.conf.d:/etc/systemd/resolved.conf.d
       - /run/systemd:/run/systemd
-      - /etc/hosts:/etc/hosts
+volumes:
+  pilot_router:
