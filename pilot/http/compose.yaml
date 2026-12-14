@@ -1,0 +1,20 @@
+services:
+  probe:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    container_name: pilot_http
+    hostname: "${PILOT_NODE:?set PILOT_NODE in Komodo}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    ports:
+      - "127.0.0.1:18080:8080/tcp"
+    volumes:
+      - ./probe.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'test "$$(wget -q -O - http://127.0.0.1:8080/)" = "$$(hostname)"']
+      interval: 30s
+      timeout: 3s
+      retries: 3
