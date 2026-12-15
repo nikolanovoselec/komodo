@@ -2162,6 +2162,58 @@ BESZEL_KEY=[[BESZEL_KEY]]
 """
 
 [[action]]
+name = "Pilot iperf3 Client"
+tags = ["sync"]
+[action.config]
+schedule_enabled = false
+run_at_startup = false
+webhook_enabled = false
+file_contents = '''
+// Manual only, one workload at a time. The existing loopback server stays in Docker.
+const server = ARGS.server;
+if (typeof server !== "string" || !["docker-i", "docker-ii", "docker-v", "docker-vi"].includes(server)) {
+  throw Error("Expected a pilot workload");
+}
+const script = String.raw`set -euo pipefail
+[ "$(hostname -s)" = "$1" ]
+dest=/usr/local/bin/iperf3
+stage=$(mktemp /usr/local/bin/.pilot-iperf3.XXXXXXXX)
+trap 'rm -f -- "$stage"' EXIT
+cat >"$stage" <<'CLIENT'
+#!/bin/sh
+# A bare destination selects client mode. Preserve standard options.
+case "$1" in
+    ''|-*) ;;
+    *) set -- -c "$@" ;;
+esac
+exec /usr/bin/iperf3 "$@"
+CLIENT
+chmod 0755 "$stage"
+if [ -L "$dest" ] || [ -e "$dest" ]; then
+    [ ! -L "$dest" ] && [ -f "$dest" ] && cmp -s "$stage" "$dest" || exit 1
+fi
+if [ ! -x /usr/bin/iperf3 ]; then
+    printf '%s\n' 'iperf3 iperf3/start_daemon boolean false' | debconf-set-selections
+    DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get -qy --no-remove --no-install-recommends install iperf3
+fi
+[ "$(systemctl is-active iperf3.service)" = inactive ]
+[ "$(systemctl is-enabled iperf3.service)" = disabled ]
+[ "$(ss -Hlnpt 'sport = :5201' | awk '{print $4}')" = 127.0.0.1:5201 ]
+"$stage" --version
+if [ ! -e "$dest" ]; then ln -T "$stage" "$dest"; fi
+"$dest" --version`;
+const quoted = "$'" + script.replaceAll("\\", "\\\\").replaceAll("'", "\\'").replaceAll("\n", "\\n") + "'";
+let status = "unset";
+await komodo.execute_server_terminal({
+  server, terminal: "pilot-iperf-client",
+  command: "/bin/bash -c " + quoted + " installer " + server,
+  init: { command: "bash", recreate: Types.TerminalRecreateMode.Always },
+}, { onFinish: code => { status = String(code).trim(); } });
+if (status !== "0") throw Error("Client install failed: " + status);
+console.log("Verified native client on", server);
+'''
+
+[[action]]
 name = "Pilot Periphery 2.3.4"
 tags = ["sync"]
 [action.config]
