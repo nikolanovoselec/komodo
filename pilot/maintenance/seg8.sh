@@ -1,17 +1,74 @@
 #!/bin/bash
-# Temporary, manually invoked agentless gateway test on the two approved guests only.
+# Run install through Komodo on the two demo hosts only. Native selective
+# routing stays active independently of the optional isolated A/B/C client.
 set -euo pipefail
 umask 077
-case $(hostname -s) in
- docker-vii) addr=192.168.9.212; gw=192.168.9.167; normal=192.168.9.1;;
- docker-viii) addr=192.168.11.202; gw=192.168.11.142; normal=192.168.11.1;;
+host=$(hostname -s)
+if [[ ${1:-} == plan ]]; then host=${2:-}; fi
+case $host in
+ docker-vii) addr=192.168.9.212; gw=192.168.9.167; normal=192.168.9.1; peer=docker-viii; enrolled=docker-v;;
+ docker-viii) addr=192.168.11.202; gw=192.168.11.142; normal=192.168.11.1; peer=docker-vii; enrolled=docker-i;;
  *) exit 61;;
 esac
+pool=100.96.0.0/16
+resolver(){ printf '[Resolve]\nDNS=%s\nDomains=~%s.lan ~%s.lan\n' "$gw" "$enrolled" "$peer"; }
+routeconf(){ printf '[Route]\nDestination=%s\nGateway=%s\n' "$pool" "$gw"; }
+backend(){
+ cat <<UNIT
+[Unit]
+Description=Agentless demo TCP $1 via local hosting gateway only
+After=network-online.target docker.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+[Service]
+User=nobody
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=5
+ExecStart=/usr/bin/socat TCP4-LISTEN:$1,bind=$addr,reuseaddr,fork,range=$gw/32 TCP4:127.0.0.1:$2
+[Install]
+WantedBy=multi-user.target
+UNIT
+}
+if [[ ${1:-} == plan ]]; then resolver; routeconf; backend 18081 18080; backend 15201 5201; exit; fi
 [[ $(id -u) == 0 ]]
 ip -o -4 a show eth0 | grep -Fq " $addr/24 "
+if [[ ${1:-} == install ]]; then
+  rd=/etc/systemd/resolved.conf.d
+  nd=/etc/systemd/network/10-netplan-eth0.network.d
+  unit=/etc/systemd/system/seg8-back
+  cli=/usr/local/sbin/seg8
+  [[ -f /run/systemd/network/10-netplan-eth0.network && -x /usr/bin/socat ]]
+  systemctl is-active --quiet systemd-resolved
+  ip route show default dev eth0 | grep -Fq "default via $normal "
+  [[ ! -e $cli && ! -e $rd/80-seg8.conf && ! -e $nd/80-seg8.conf ]]
+  [[ ! -e $unit-18081.service && ! -e $unit-15201.service ]]
+  [[ -z $(ip route show "$pool") && -z $(ss -Hlnpt '( sport = :18081 or sport = :15201 )') ]]
+  [[ $(curl --noproxy '*' -fsS --max-time 3 http://127.0.0.1:18080/) == "$host" ]]
+  [[ $(dig +short +time=2 +tries=1 "@$gw" "$enrolled.lan" A) == 100.96.* ]]
+  install -m 0755 "$0" "$cli"
+  install -d -m 0755 "$rd" "$nd"
+  backend 18081 18080 > "$unit-18081.service"
+  backend 15201 5201 > "$unit-15201.service"
+  routeconf > "$nd/80-seg8.conf"
+  resolver > "$rd/80-seg8.conf"
+  chmod 0644 "$unit-18081.service" "$unit-15201.service" "$nd/80-seg8.conf" "$rd/80-seg8.conf"
+  systemd-analyze verify "$unit-18081.service" "$unit-15201.service"
+  systemctl daemon-reload
+  systemctl enable --now seg8-back-18081.service seg8-back-15201.service
+  # Do not bounce eth0 or renew the management lease during installation.
+  ip route add "$pool" via "$gw" dev eth0 proto static
+  systemctl reload systemd-resolved
+  resolvectl flush-caches
+  echo SEG8_INSTALLED
+  exit 0
+fi
 d=/opt/seg8-test
 cl=s8client; rt=s8router; br=s8br
-net=198.18.84; pool=100.96.0.0/16
+net=198.18.84
 x(){ ip netns exec "$cl" "$@"; }
 y(){ ip netns exec "$rt" "$@"; }
 fw(){
@@ -33,6 +90,18 @@ stopmode(){
  ip -4 rule del pref 18842 iif "$br" lookup 18842 2>/dev/null || :
  ip -4 route flush table 18842 2>/dev/null || :
 }
+# Select a fresh isolated lease without changing the native host default.
+if [[ ${1:-} =~ ^[ABC]$ && ! -e $d && -x /usr/local/sbin/seg8 ]]; then
+  /usr/local/sbin/seg8 setup
+fi
+if [[ ${1:-} == show ]]; then
+  echo "Native: $host -> $peer.lan via $gw"
+  ip route show "$pool"; ip route show default
+  getent ahostsv4 "$peer.lan" | awk 'NR==1 {print $1}'
+  systemctl is-active seg8-back-18081 seg8-back-15201
+  if [[ -e /run/netns/$cl ]]; then echo 'Isolated client:'; x ip -4 route; echo 'Isolated router:'; y ip -4 route; fi
+  exit 0
+fi
 case ${1:-} in
  setup)
   [[ ! -e $d && ! -e /etc/netns/$cl && ! -e /run/netns/$rt && ! -e /run/netns/$cl ]]
@@ -52,9 +121,11 @@ case ${1:-} in
   ip link add "$br" type bridge; ip addr add "$net.2/24" dev "$br"; ip link set "$br" up
   rules -I
   sysctl -qw net.ipv4.conf.s8br.send_redirects=0
-  for spec in 18081:18080 15201:5201; do
-    systemd-run --quiet --collect --unit="s8-back-${spec%:*}" -p RuntimeMaxSec=3600 -p NoNewPrivileges=yes -p User=nobody /usr/bin/socat "TCP4-LISTEN:${spec%:*},bind=$addr,reuseaddr,fork,range=$gw/32" "TCP4:127.0.0.1:${spec#*:}"
-  done
+  if ! systemctl is-active --quiet seg8-back-18081; then
+    for spec in 18081:18080 15201:5201; do
+      systemd-run --quiet --collect --unit="s8-back-${spec%:*}" -p RuntimeMaxSec=3600 -p NoNewPrivileges=yes -p User=nobody /usr/bin/socat "TCP4-LISTEN:${spec%:*},bind=$addr,reuseaddr,fork,range=$gw/32" "TCP4:127.0.0.1:${spec#*:}"
+    done
+  fi
   ;;
  A|B|C|missing)
   test -x "$d/usr/sbin/dnsmasq"; stopmode
@@ -100,4 +171,8 @@ case ${1:-} in
   ;;
  *) exit 64;;
 esac
+if [[ ${1:-} =~ ^[ABC]$ ]]; then
+  echo "Mode $1: $host to $peer.lan"
+  x curl --noproxy '*' -4fsS --max-time 4 -w 'HTTP %{http_code} via %{remote_ip}\n' "http://$peer.lan/"
+fi
 printf 'S8_OK %s\n' "$1"
