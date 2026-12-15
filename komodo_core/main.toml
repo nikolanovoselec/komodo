@@ -65,6 +65,103 @@ address = "https://docker-vi.lan:8120"
 
 ##
 
+# Agentless pilot VMs. DHCP addresses for management; no AER or enrollment.
+[[server]]
+name = "docker-vii"
+tags = ["sync"]
+[server.config]
+enabled = true
+address = "https://192.168.9.212:8120"
+
+[[stack]]
+name = "docker_vii_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-vii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/http"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_NODE=docker-vii"
+
+[[stack]]
+name = "docker_vii_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-vii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/speed"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_DNS=192.168.5.162"
+
+[[stack]]
+name = "docker_vii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-vii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_vii
+PILOT_NODE=docker-vii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+[[server]]
+name = "docker-viii"
+tags = ["sync"]
+[server.config]
+enabled = true
+address = "https://192.168.11.202:8120"
+
+[[stack]]
+name = "docker_viii_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-viii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/http"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_NODE=docker-viii"
+
+[[stack]]
+name = "docker_viii_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-viii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/speed"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_DNS=192.168.5.162"
+
+[[stack]]
+name = "docker_viii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-viii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/monitoring"
+webhook_enabled = false
+auto_update = false
+environment = """
+PILOT_ID=docker_viii
+PILOT_NODE=docker-viii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
 [[server]]
 name = "hermes"
 tags = [
@@ -2171,7 +2268,7 @@ webhook_enabled = false
 file_contents = '''
 // Manual only, one workload at a time. The existing loopback server stays in Docker.
 const server = ARGS.server;
-if (typeof server !== "string" || !["docker-i", "docker-ii", "docker-v", "docker-vi"].includes(server)) {
+if (typeof server !== "string" || !["docker-i", "docker-ii", "docker-v", "docker-vi", "docker-vii", "docker-viii"].includes(server)) {
   throw Error("Expected a pilot workload");
 }
 const script = String.raw`set -euo pipefail
