@@ -1,0 +1,22 @@
+services:
+  iperf:
+    container_name: pilot_speed
+    image: networkstatic/iperf3@sha256:40badf9978fd8191bf950c8f7e380bc0351f6034880dd27d74083bf51f627759
+    user: "65534:65534"
+    restart: unless-stopped
+    # Receive only from the host's local tunneler. No LAN port is published.
+    network_mode: host
+    dns: ["${PILOT_DNS:?local AER DNS address required}"]
+    command: ["-s", "-B", "127.0.0.1", "-p", "5201", "--server-max-duration", "30"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    pids_limit: 64
+    mem_limit: 256m
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"

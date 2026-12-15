@@ -292,6 +292,54 @@ run_directory = "dns_ntp/portainer_agent"
 ##
 
 [[stack]]
+name = "docker_i_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-i"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/speed"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_DNS=192.168.9.167"
+
+[[stack]]
+name = "docker_ii_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-ii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/speed"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_DNS=192.168.9.166"
+
+[[stack]]
+name = "docker_v_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-v"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/speed"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_DNS=192.168.11.142"
+
+[[stack]]
+name = "docker_vi_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-vi"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "pilot/speed"
+webhook_enabled = false
+auto_update = false
+environment = "PILOT_DNS=192.168.11.205"
+
+[[stack]]
 name = "docker_i_pilot_http"
 tags = ["sync"]
 [stack.config]
