@@ -317,7 +317,7 @@ environment = "PILOT_NODE=docker-ii"
 
 [[stack]]
 name = "docker_iii_pilot_http"
-tags = ["sync"]
+tags = ["sync", "disabled"]
 [stack.config]
 server = "docker-iii"
 git_account = "nikolanovoselec"
@@ -329,7 +329,7 @@ environment = "PILOT_NODE=docker-iii"
 
 [[stack]]
 name = "docker_iv_pilot_http"
-tags = ["sync"]
+tags = ["sync", "disabled"]
 [stack.config]
 server = "docker-iv"
 git_account = "nikolanovoselec"
