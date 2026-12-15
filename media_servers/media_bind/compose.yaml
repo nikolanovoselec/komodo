@@ -1,0 +1,37 @@
+services:
+  bind:
+    image: openziti/ziti-cli:2.0.9@sha256:2f4f6fb927c1152c10591f0e5473d8e32abb401acd8fc5b6519ccc1a35d408ab
+    container_name: media_servers_media_bind
+    restart: unless-stopped
+    stop_grace_period: 20s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=8m,mode=1777"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    user: "2171:2171"
+    environment:
+      BOOTSTRAP: "${BOOTSTRAP:-}"
+    volumes:
+      - identity:/home/ziggy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        cd /home/ziggy
+        if [ ! -s identity.json ]; then
+          test -n "$${BOOTSTRAP:-}"
+          printf '%s' "$$BOOTSTRAP" > /tmp/once.jwt
+          unset BOOTSTRAP
+          ziti edge enroll /tmp/once.jwt --rm -o enrolled.json
+          test -s enrolled.json
+          mv enrolled.json identity.json
+        fi
+        unset BOOTSTRAP
+        exec ziti tunnel host -i /home/ziggy/identity.json --cli-agent=false
+volumes:
+  identity:

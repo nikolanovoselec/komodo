@@ -2603,3 +2603,44 @@ resource_path = ["komodo_core/main.toml"]
 managed = true
 match_tags = ["sync"]
 include_user_groups = true
+
+[[stack]]
+name = "middleware_media_dial"
+tags = ["sync"]
+[stack.config]
+server = "middleware"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "middleware/media_dial"
+webhook_enabled = false
+auto_update = false
+poll_for_updates = false
+run_build = false
+environment = "BOOTSTRAP=[[MZLIVE_DIAL_BOOTSTRAP]]"
+
+[[stack]]
+name = "media_servers_media_bind"
+tags = ["sync"]
+[stack.config]
+server = "media_servers"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "media_servers/media_bind"
+webhook_enabled = false
+auto_update = false
+poll_for_updates = false
+run_build = false
+environment = "BOOTSTRAP=[[MZLIVE_BIND_BOOTSTRAP]]"
+
+[[stack]]
+name = "middleware_media_switch"
+tags = ["sync"]
+[stack.config]
+server = "middleware"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "middleware/media_switch"
+webhook_enabled = false
+auto_update = false
+poll_for_updates = false
+run_build = false
