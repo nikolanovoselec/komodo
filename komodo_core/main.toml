@@ -857,7 +857,7 @@ run_directory = "media_servers/emby"
 
 [[stack]]
 name = "media_servers_jellyfin"
-tags = ["sync"]
+tags = ["sync", "disabled"]
 [stack.config]
 server = "media_servers"
 run_build = true
