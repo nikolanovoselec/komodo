@@ -1,6 +1,6 @@
 services:
     agent:
-        image: 'portainer/agent:3.2.0'
+        image: 'portainer/agent:3.2.1'
         volumes:
             - '/:/host'
             - '/var/lib/docker/volumes:/var/lib/docker/volumes'
