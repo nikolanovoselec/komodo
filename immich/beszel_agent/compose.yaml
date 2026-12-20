@@ -1,0 +1,15 @@
+services:
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2
+    container_name: immich_beszel_agent
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    environment:
+      LISTEN: "45876"
+      KEY: ${BESZEL_KEY:?missing hub public key}
+      FILESYSTEM: /extra-filesystems/rootfs
+    volumes:
+      - /docker/configs/immich-beszel/fs:/extra-filesystems/rootfs:ro
