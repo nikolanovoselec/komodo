@@ -1,0 +1,87 @@
+# Immich v4.0.0 release services. The managed library and read-only archive
+# are separate. Never create a local substitute when the UNAS is offline.
+services:
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:v4.0.0
+    container_name: immich_server
+    restart: unless-stopped
+    ports:
+      - "192.168.2.60:2283:2283"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add: ["992"]
+    environment:
+      TZ: Europe/Zurich
+      DB_HOSTNAME: database
+      DB_USERNAME: postgres
+      DB_DATABASE_NAME: immich
+      DB_PASSWORD: ${DB_PASSWORD:?missing database password}
+      REDIS_HOSTNAME: redis
+      IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: https://immich.novoselec.ch
+      IMMICH_CONFIG_FFMPEG_ACCEL: qsv
+      IMMICH_CONFIG_FFMPEG_ACCEL_DECODE: "true"
+      IMMICH_CONFIG_FFMPEG_TRANSCODE: required
+      IMMICH_CONFIG_JOB_FACE_DETECTION_CONCURRENCY: "1"
+      IMMICH_CONFIG_JOB_SMART_SEARCH_CONCURRENCY: "1"
+      IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: "2"
+      IMMICH_CONFIG_JOB_VIDEO_CONVERSION_CONCURRENCY: "1"
+      IMMICH_CONFIG_MACHINE_LEARNING_URLS: http://immich-machine-learning:3003
+    volumes:
+      - type: bind
+        source: /mnt/unas/Immich/library
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/unas/Pictures
+        target: /external/Pictures
+        read_only: true
+        bind:
+          create_host_path: false
+      - /docker/configs/immich/cache:/cache
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      disable: false
+
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0-openvino
+    container_name: immich_machine_learning
+    restart: unless-stopped
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add: ["992"]
+    environment:
+      TZ: Europe/Zurich
+      MACHINE_LEARNING_WORKERS: "1"
+      MACHINE_LEARNING_MODEL_TTL: "120"
+    volumes:
+      - /docker/configs/immich/model-cache:/cache
+    healthcheck:
+      disable: false
+
+  redis:
+    container_name: immich_redis
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
+    restart: unless-stopped
+    healthcheck:
+      test: redis-cli ping | grep -q PONG || exit 1
+
+  database:
+    container_name: immich_postgres
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?missing database password}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - /docker/configs/immich/postgres:/var/lib/postgresql/data
+    healthcheck:
+      disable: false

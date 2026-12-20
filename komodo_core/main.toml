@@ -185,6 +185,15 @@ enabled = true
 ##
 
 [[server]]
+name = "immich"
+tags = ["sync", "auto-cleanup"]
+[server.config]
+address = "https://192.168.2.60:8120"
+enabled = true
+
+##
+
+[[server]]
 name = "media_servers"
 tags = ["sync", "auto-cleanup"]
 [server.config]
@@ -729,6 +738,42 @@ webhook_force_deploy = true
 run_directory = "komodo_core/ziti_tunnel"
 environment = """
 ZITI_ENROLL_TOKEN = [[OPENZITI_KOMODO]]
+"""
+
+##
+
+[[stack]]
+name = "immich_app"
+tags = ["sync"]
+[stack.config]
+server = "immich"
+run_build = false
+poll_for_updates = true
+auto_update = false
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_force_deploy = false
+run_directory = "immich/app"
+environment = """
+DB_PASSWORD = [[IMMICH_DB_PASSWORD]]
+"""
+
+##
+
+[[stack]]
+name = "immich_beszel_agent"
+tags = ["sync"]
+[stack.config]
+server = "immich"
+run_build = false
+poll_for_updates = true
+auto_update = false
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_force_deploy = false
+run_directory = "immich/beszel_agent"
+environment = """
+BESZEL_KEY = [[BESZEL_KEY]]
 """
 
 ##
