@@ -15,8 +15,8 @@ enabled = true
 name = "docker-i"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://docker-i.lan:8120"
+enabled = true
 
 ##
 
@@ -24,8 +24,8 @@ address = "https://docker-i.lan:8120"
 name = "docker-ii"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://docker-ii.lan:8120"
+enabled = true
 
 ##
 
@@ -33,8 +33,8 @@ address = "https://docker-ii.lan:8120"
 name = "docker-iii"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://docker-iii.lan:8120"
+enabled = true
 
 ##
 
@@ -42,8 +42,8 @@ address = "https://docker-iii.lan:8120"
 name = "docker-iv"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://docker-iv.lan:8120"
+enabled = true
 
 ##
 
@@ -51,8 +51,8 @@ address = "https://docker-iv.lan:8120"
 name = "docker-v"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://docker-v.lan:8120"
+enabled = true
 
 ##
 
@@ -60,105 +60,26 @@ address = "https://docker-v.lan:8120"
 name = "docker-vi"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://docker-vi.lan:8120"
+enabled = true
 
 ##
 
-# Agentless pilot VMs. DHCP addresses for management; no AER or enrollment.
 [[server]]
 name = "docker-vii"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://192.168.9.212:8120"
+enabled = true
 
-[[stack]]
-name = "docker_vii_pilot_http"
-tags = ["sync"]
-[stack.config]
-server = "docker-vii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-vii"
-
-[[stack]]
-name = "docker_vii_pilot_speed"
-tags = ["sync"]
-[stack.config]
-server = "docker-vii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/speed"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_DNS=192.168.5.162"
-
-[[stack]]
-name = "docker_vii_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-vii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_vii
-PILOT_NODE=docker-vii
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
+##
 
 [[server]]
 name = "docker-viii"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://192.168.11.202:8120"
-
-[[stack]]
-name = "docker_viii_pilot_http"
-tags = ["sync"]
-[stack.config]
-server = "docker-viii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-viii"
-
-[[stack]]
-name = "docker_viii_pilot_speed"
-tags = ["sync"]
-[stack.config]
-server = "docker-viii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/speed"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_DNS=192.168.5.162"
-
-[[stack]]
-name = "docker_viii_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-viii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_viii
-PILOT_NODE=docker-viii
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
+enabled = true
 
 ##
 
@@ -176,19 +97,19 @@ enabled = true
 ##
 
 [[server]]
-name = "komodo_core"
+name = "immich"
 tags = ["sync", "auto-cleanup"]
 [server.config]
-address = "https://localhost:8120"
+address = "https://192.168.2.60:8120"
 enabled = true
 
 ##
 
 [[server]]
-name = "immich"
+name = "komodo_core"
 tags = ["sync", "auto-cleanup"]
 [server.config]
-address = "https://192.168.2.60:8120"
+address = "https://localhost:8120"
 enabled = true
 
 ##
@@ -232,8 +153,8 @@ enabled = true
 name = "openziti-fabric-i"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://192.168.99.226:8120"
+enabled = true
 
 ##
 
@@ -241,8 +162,8 @@ address = "https://192.168.99.226:8120"
 name = "openziti-fabric-ii"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://192.168.99.73:8120"
+enabled = true
 
 ##
 
@@ -250,8 +171,8 @@ address = "https://192.168.99.73:8120"
 name = "openziti-fabric-iii"
 tags = ["sync"]
 [server.config]
-enabled = true
 address = "https://192.168.99.68:8120"
+enabled = true
 
 ##
 
@@ -265,15 +186,6 @@ tags = [
 [server.config]
 address = "https://192.168.2.38:8120"
 enabled = true
-
-##
-
-[[server]]
-name = "storage"
-tags = ["sync"]
-[server.config]
-address = "https://192.168.2.29:8120"
-disk_warning = 90.0
 
 ##
 
@@ -398,126 +310,6 @@ run_directory = "dns_ntp/portainer_agent"
 ##
 
 [[stack]]
-name = "docker_i_pilot_speed"
-tags = ["sync"]
-[stack.config]
-server = "docker-i"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/speed"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_DNS=192.168.9.167"
-
-[[stack]]
-name = "docker_ii_pilot_speed"
-tags = ["sync"]
-[stack.config]
-server = "docker-ii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/speed"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_DNS=192.168.9.166"
-
-[[stack]]
-name = "docker_v_pilot_speed"
-tags = ["sync"]
-[stack.config]
-server = "docker-v"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/speed"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_DNS=192.168.11.142"
-
-[[stack]]
-name = "docker_vi_pilot_speed"
-tags = ["sync"]
-[stack.config]
-server = "docker-vi"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/speed"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_DNS=192.168.11.205"
-
-[[stack]]
-name = "docker_i_pilot_http"
-tags = ["sync"]
-[stack.config]
-server = "docker-i"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-i"
-
-[[stack]]
-name = "docker_ii_pilot_http"
-tags = ["sync"]
-[stack.config]
-server = "docker-ii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-ii"
-
-[[stack]]
-name = "docker_iii_pilot_http"
-tags = ["sync", "disabled"]
-[stack.config]
-server = "docker-iii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-iii"
-
-[[stack]]
-name = "docker_iv_pilot_http"
-tags = ["sync", "disabled"]
-[stack.config]
-server = "docker-iv"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-iv"
-
-[[stack]]
-name = "docker_v_pilot_http"
-tags = ["sync"]
-[stack.config]
-server = "docker-v"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-v"
-
-[[stack]]
-name = "docker_vi_pilot_http"
-tags = ["sync"]
-[stack.config]
-server = "docker-vi"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/http"
-webhook_enabled = false
-auto_update = false
-environment = "PILOT_NODE=docker-vi"
-
-[[stack]]
 name = "docker_i_aer"
 tags = ["sync"]
 [stack.config]
@@ -530,6 +322,53 @@ webhook_force_deploy = true
 run_directory = "docker-i/aer"
 environment = """
 REG_KEY = [[SWSS_PILOT_DOCKER_I]]
+"""
+
+##
+
+[[stack]]
+name = "docker_i_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-i"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_i
+PILOT_NODE=docker-i
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_i_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-i"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-i
+"""
+
+##
+
+[[stack]]
+name = "docker_i_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-i"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/speed"
+environment = """
+PILOT_DNS=192.168.9.167
 """
 
 ##
@@ -552,6 +391,53 @@ REG_KEY = [[SWSS_PILOT_DOCKER_II]]
 ##
 
 [[stack]]
+name = "docker_ii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-ii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_ii
+PILOT_NODE=docker-ii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_ii_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-ii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-ii
+"""
+
+##
+
+[[stack]]
+name = "docker_ii_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-ii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/speed"
+environment = """
+PILOT_DNS=192.168.9.166
+"""
+
+##
+
+[[stack]]
 name = "docker_iii_aer"
 tags = ["sync"]
 [stack.config]
@@ -564,6 +450,38 @@ webhook_force_deploy = true
 run_directory = "docker-iii/aer"
 environment = """
 REG_KEY = [[SWSS_PILOT_DOCKER_III]]
+"""
+
+##
+
+[[stack]]
+name = "docker_iii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-iii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_iii
+PILOT_NODE=docker-iii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_iii_pilot_http"
+tags = ["sync", "disabled"]
+[stack.config]
+server = "docker-iii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-iii
 """
 
 ##
@@ -586,6 +504,38 @@ REG_KEY = [[SWSS_PILOT_DOCKER_IV]]
 ##
 
 [[stack]]
+name = "docker_iv_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-iv"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_iv
+PILOT_NODE=docker-iv
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_iv_pilot_http"
+tags = ["sync", "disabled"]
+[stack.config]
+server = "docker-iv"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-iv
+"""
+
+##
+
+[[stack]]
 name = "docker_v_aer"
 tags = ["sync"]
 [stack.config]
@@ -603,6 +553,53 @@ REG_KEY = [[SWSS_PILOT_DOCKER_V]]
 ##
 
 [[stack]]
+name = "docker_v_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-v"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_v
+PILOT_NODE=docker-v
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_v_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-v"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-v
+"""
+
+##
+
+[[stack]]
+name = "docker_v_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-v"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/speed"
+environment = """
+PILOT_DNS=192.168.11.142
+"""
+
+##
+
+[[stack]]
 name = "docker_vi_aer"
 tags = ["sync"]
 [stack.config]
@@ -615,6 +612,177 @@ webhook_force_deploy = true
 run_directory = "docker-vi/aer"
 environment = """
 REG_KEY = [[SWSS_PILOT_DOCKER_VI]]
+"""
+
+##
+
+[[stack]]
+name = "docker_vi_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-vi"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_vi
+PILOT_NODE=docker-vi
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_vi_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-vi"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-vi
+"""
+
+##
+
+[[stack]]
+name = "docker_vi_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-vi"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/speed"
+environment = """
+PILOT_DNS=192.168.11.205
+"""
+
+##
+
+[[stack]]
+name = "docker_vii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-vii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_vii
+PILOT_NODE=docker-vii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_vii_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-vii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-vii
+"""
+
+##
+
+[[stack]]
+name = "docker_vii_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-vii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/speed"
+environment = """
+PILOT_DNS=192.168.5.162
+"""
+
+##
+
+[[stack]]
+name = "docker_viii_monitoring"
+tags = ["sync"]
+[stack.config]
+server = "docker-viii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/monitoring"
+environment = """
+PILOT_ID=docker_viii
+PILOT_NODE=docker-viii
+BESZEL_KEY=[[BESZEL_KEY]]
+"""
+
+##
+
+[[stack]]
+name = "docker_viii_pilot_http"
+tags = ["sync"]
+[stack.config]
+server = "docker-viii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/http"
+environment = """
+PILOT_NODE=docker-viii
+"""
+
+##
+
+[[stack]]
+name = "docker_viii_pilot_speed"
+tags = ["sync"]
+[stack.config]
+server = "docker-viii"
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+webhook_enabled = false
+run_directory = "pilot/speed"
+environment = """
+PILOT_DNS=192.168.5.162
+"""
+
+##
+
+[[stack]]
+name = "immich_app"
+tags = ["sync"]
+[stack.config]
+server = "immich"
+poll_for_updates = true
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "immich/app"
+environment = """
+DB_PASSWORD = [[IMMICH_DB_PASSWORD]]
+"""
+
+##
+
+[[stack]]
+name = "immich_beszel_agent"
+tags = ["sync"]
+[stack.config]
+server = "immich"
+poll_for_updates = true
+git_account = "nikolanovoselec"
+repo = "nikolanovoselec/komodo"
+run_directory = "immich/beszel_agent"
+environment = """
+BESZEL_KEY = [[BESZEL_KEY]]
 """
 
 ##
@@ -738,42 +906,6 @@ webhook_force_deploy = true
 run_directory = "komodo_core/ziti_tunnel"
 environment = """
 ZITI_ENROLL_TOKEN = [[OPENZITI_KOMODO]]
-"""
-
-##
-
-[[stack]]
-name = "immich_app"
-tags = ["sync"]
-[stack.config]
-server = "immich"
-run_build = false
-poll_for_updates = true
-auto_update = false
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-webhook_force_deploy = false
-run_directory = "immich/app"
-environment = """
-DB_PASSWORD = [[IMMICH_DB_PASSWORD]]
-"""
-
-##
-
-[[stack]]
-name = "immich_beszel_agent"
-tags = ["sync"]
-[stack.config]
-server = "immich"
-run_build = false
-poll_for_updates = true
-auto_update = false
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-webhook_force_deploy = false
-run_directory = "immich/beszel_agent"
-environment = """
-BESZEL_KEY = [[BESZEL_KEY]]
 """
 
 ##
@@ -1754,7 +1886,6 @@ ZITI_ENROLL_TOKEN = [[OPENZITI_SERVARR]]
 name = "storage_backrest"
 tags = ["sync", "disabled"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1770,7 +1901,6 @@ run_directory = "storage/backrest"
 name = "storage_beszel_agent"
 tags = ["sync"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1789,7 +1919,6 @@ BESZEL_KEY = [[BESZEL_KEY]]
 name = "storage_cloudflared"
 tags = ["sync", "disabled"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1808,7 +1937,6 @@ CFD_TOKEN_MEDIASERVERS = [[CFD_TOKEN_MEDIASERVERS]]
 name = "storage_dozzle_agent"
 tags = ["sync"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1824,7 +1952,6 @@ run_directory = "storage/dozzle_agent"
 name = "storage_emby"
 tags = ["sync", "disabled"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1839,7 +1966,6 @@ run_directory = "storage/emby"
 name = "storage_openspeedtest"
 tags = ["sync"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1855,7 +1981,6 @@ run_directory = "storage/openspeedtest"
 name = "storage_pihole"
 tags = ["sync"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1874,7 +1999,6 @@ PIHOLE_API_KEY = [[PIHOLE_API_KEY]]
 name = "storage_plex"
 tags = ["sync", "disabled"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1889,7 +2013,6 @@ run_directory = "storage/plex"
 name = "storage_portainer_agent"
 tags = ["sync"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1904,7 +2027,6 @@ run_directory = "storage/portainer_agent"
 name = "storage_transmission_openvpn"
 tags = ["sync", "disabled"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update = true
@@ -1926,7 +2048,6 @@ TRANSMISSION_RPC_PASSWORD = [[TRANSMISSION_RPC_PASSWORD]]
 name = "storage_ziti_tunnel"
 tags = ["sync", "disabled"]
 [stack.config]
-server = "storage"
 run_build = true
 poll_for_updates = true
 auto_update_all_services = true
@@ -2207,162 +2328,62 @@ executions = [
 
 ##
 
-[[stack]]
-name = "docker_i_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-i"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_i
-PILOT_NODE=docker-i
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
-
-[[stack]]
-name = "docker_ii_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-ii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_ii
-PILOT_NODE=docker-ii
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
-
-[[stack]]
-name = "docker_iii_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-iii"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_iii
-PILOT_NODE=docker-iii
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
-
-[[stack]]
-name = "docker_iv_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-iv"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_iv
-PILOT_NODE=docker-iv
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
-
-[[stack]]
-name = "docker_v_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-v"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_v
-PILOT_NODE=docker-v
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
-
-[[stack]]
-name = "docker_vi_monitoring"
-tags = ["sync"]
-[stack.config]
-server = "docker-vi"
-git_account = "nikolanovoselec"
-repo = "nikolanovoselec/komodo"
-run_directory = "pilot/monitoring"
-webhook_enabled = false
-auto_update = false
-environment = """
-PILOT_ID=docker_vi
-PILOT_NODE=docker-vi
-BESZEL_KEY=[[BESZEL_KEY]]
-"""
-
 [[action]]
-name = "Pilot iperf3 Client"
+name = "Docker Cleanup"
 tags = ["sync"]
 [action.config]
-schedule_enabled = false
-run_at_startup = false
+schedule_format = "Cron"
+schedule = "0 40 4 * * *"
+schedule_timezone = "Europe/Berlin"
 webhook_enabled = false
-file_contents = '''
-// Manual only, one workload at a time. The existing loopback server stays in Docker.
-const server = ARGS.server;
-if (typeof server !== "string" || !["docker-i", "docker-ii", "docker-v", "docker-vi", "docker-vii", "docker-viii"].includes(server)) {
-  throw Error("Expected a pilot workload");
+file_contents = """
+// Docker Cleanup - Prunes images, networks, volumes, and build cache
+// on servers tagged "auto-cleanup"
+
+const servers = await komodo.read("ListServers", {
+  query: { tags: ["auto-cleanup"] },
+});
+
+console.log(`Found ${servers.length} servers to clean`);
+
+for (const server of servers) {
+  console.log();
+  console.log("==================");
+  console.log(`Cleaning: ${server.name}`);
+  console.log("==================");
+
+  try {
+    console.log("Pruning images...");
+    await komodo.execute_and_poll("PruneImages", { server: server.name });
+
+    console.log("Pruning networks...");
+    await komodo.execute_and_poll("PruneNetworks", { server: server.name });
+
+    console.log("Pruning volumes...");
+    await komodo.execute_and_poll("PruneVolumes", { server: server.name });
+
+    console.log("Pruning build cache...");
+    await komodo.execute_and_poll("PruneDockerBuilders", { server: server.name });
+
+    console.log(`SUCCESS: ${server.name} cleaned`);
+  } catch (error) {
+    console.error(`FAILED: ${server.name} - ${error}`);
+  }
 }
-const script = String.raw`set -euo pipefail
-[ "$(hostname -s)" = "$1" ]
-dest=/usr/local/bin/iperf3
-stage=$(mktemp /usr/local/bin/.pilot-iperf3.XXXXXXXX)
-trap 'rm -f -- "$stage"' EXIT
-cat >"$stage" <<'CLIENT'
-#!/bin/sh
-# A bare destination selects client mode. Preserve standard options.
-case "$1" in
-    ''|-*) ;;
-    *) set -- -c "$@" ;;
-esac
-exec /usr/bin/iperf3 "$@"
-CLIENT
-chmod 0755 "$stage"
-if [ -L "$dest" ] || [ -e "$dest" ]; then
-    [ ! -L "$dest" ] && [ -f "$dest" ] && cmp -s "$stage" "$dest" || exit 1
-fi
-if [ ! -x /usr/bin/iperf3 ]; then
-    printf '%s\n' 'iperf3 iperf3/start_daemon boolean false' | debconf-set-selections
-    DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get -qy --no-remove --no-install-recommends install iperf3
-fi
-[ "$(systemctl is-active iperf3.service)" = inactive ]
-[ "$(systemctl is-enabled iperf3.service)" = disabled ]
-[ "$(ss -Hlnpt 'sport = :5201' | awk '{print $4}')" = 127.0.0.1:5201 ]
-"$stage" --version
-if [ ! -e "$dest" ]; then ln -T "$stage" "$dest"; fi
-"$dest" --version`;
-const quoted = "$'" + script.replaceAll("\\", "\\\\").replaceAll("'", "\\'").replaceAll("\n", "\\n") + "'";
-let status = "unset";
-await komodo.execute_server_terminal({
-  server, terminal: "pilot-iperf-client",
-  command: "/bin/bash -c " + quoted + " installer " + server,
-  init: { command: "bash", recreate: Types.TerminalRecreateMode.Always },
-}, { onFinish: code => { status = String(code).trim(); } });
-if (status !== "0") throw Error("Client install failed: " + status);
-console.log("Verified native client on", server);
-'''
+
+console.log();
+console.log("Cleanup complete!");
+"""
+
+##
 
 [[action]]
 name = "Pilot Periphery 2.3.4"
 tags = ["sync"]
 [action.config]
 schedule_enabled = false
-run_at_startup = false
 webhook_enabled = false
-file_contents = '''
+file_contents = """
 // Manual only. Run with a single server name and verify reconnection before the next host.
 const targets = {
   "openziti-fabric-i": "er-fabric-i",
@@ -2423,53 +2444,59 @@ await komodo.execute_server_terminal({
 }, { onFinish: code => { status = String(code).trim(); } });
 if (status !== "0") throw Error("Could not queue agent update: " + status);
 console.log("Queued", server, "Verify version, service health and Core reconnection.");
-'''
+"""
+
+##
 
 [[action]]
-name = "Docker Cleanup"
+name = "Pilot iperf3 Client"
 tags = ["sync"]
 [action.config]
-schedule_format = "Cron"
-schedule = "0 40 4 * * *"
-schedule_timezone = "Europe/Berlin"
+schedule_enabled = false
 webhook_enabled = false
 file_contents = """
-// Docker Cleanup - Prunes images, networks, volumes, and build cache
-// on servers tagged "auto-cleanup"
-
-const servers = await komodo.read("ListServers", {
-  query: { tags: ["auto-cleanup"] },
-});
-
-console.log(`Found ${servers.length} servers to clean`);
-
-for (const server of servers) {
-  console.log();
-  console.log("==================");
-  console.log(`Cleaning: ${server.name}`);
-  console.log("==================");
-
-  try {
-    console.log("Pruning images...");
-    await komodo.execute_and_poll("PruneImages", { server: server.name });
-
-    console.log("Pruning networks...");
-    await komodo.execute_and_poll("PruneNetworks", { server: server.name });
-
-    console.log("Pruning volumes...");
-    await komodo.execute_and_poll("PruneVolumes", { server: server.name });
-
-    console.log("Pruning build cache...");
-    await komodo.execute_and_poll("PruneDockerBuilders", { server: server.name });
-
-    console.log(`SUCCESS: ${server.name} cleaned`);
-  } catch (error) {
-    console.error(`FAILED: ${server.name} - ${error}`);
-  }
+// Manual only, one workload at a time. The existing loopback server stays in Docker.
+const server = ARGS.server;
+if (typeof server !== "string" || !["docker-i", "docker-ii", "docker-v", "docker-vi", "docker-vii", "docker-viii"].includes(server)) {
+  throw Error("Expected a pilot workload");
 }
-
-console.log();
-console.log("Cleanup complete!");
+const script = String.raw`set -euo pipefail
+[ "$(hostname -s)" = "$1" ]
+dest=/usr/local/bin/iperf3
+stage=$(mktemp /usr/local/bin/.pilot-iperf3.XXXXXXXX)
+trap 'rm -f -- "$stage"' EXIT
+cat >"$stage" <<'CLIENT'
+#!/bin/sh
+# A bare destination selects client mode. Preserve standard options.
+case "$1" in
+    ''|-*) ;;
+    *) set -- -c "$@" ;;
+esac
+exec /usr/bin/iperf3 "$@"
+CLIENT
+chmod 0755 "$stage"
+if [ -L "$dest" ] || [ -e "$dest" ]; then
+    [ ! -L "$dest" ] && [ -f "$dest" ] && cmp -s "$stage" "$dest" || exit 1
+fi
+if [ ! -x /usr/bin/iperf3 ]; then
+    printf '%s\n' 'iperf3 iperf3/start_daemon boolean false' | debconf-set-selections
+    DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get -qy --no-remove --no-install-recommends install iperf3
+fi
+[ "$(systemctl is-active iperf3.service)" = inactive ]
+[ "$(systemctl is-enabled iperf3.service)" = disabled ]
+[ "$(ss -Hlnpt 'sport = :5201' | awk '{print $4}')" = 127.0.0.1:5201 ]
+"$stage" --version
+if [ ! -e "$dest" ]; then ln -T "$stage" "$dest"; fi
+"$dest" --version`;
+const quoted = "$'" + script.replaceAll("\\", "\\\\").replaceAll("'", "\\'").replaceAll("\n", "\\n") + "'";
+let status = "unset";
+await komodo.execute_server_terminal({
+  server, terminal: "pilot-iperf-client",
+  command: "/bin/bash -c " + quoted + " installer " + server,
+  init: { command: "bash", recreate: Types.TerminalRecreateMode.Always },
+}, { onFinish: code => { status = String(code).trim(); } });
+if (status !== "0") throw Error("Client install failed: " + status);
+console.log("Verified native client on", server);
 """
 
 ##
