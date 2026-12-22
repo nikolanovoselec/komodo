@@ -2317,7 +2317,6 @@ executions = [
 [[procedure]]
 name = "Deploy Stacks If Changed"
 tags = ["sync"]
-config.webhook_secret = "ceTXriBfjq!G4r_H_ZDbpn.@Qq_3FqjFh@zPPezFZsskcbdd7F-qYRZkT3kV"
 
 [[procedure.config.stage]]
 name = "Deploy Stacks If Changed"
