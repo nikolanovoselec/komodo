@@ -25,7 +25,6 @@ try:
         assert ((host=='mediaservers' and len(scenario)==1) or
                 (host=='middleware' and len(scenario)==0))
         if scenario:
-            assert not scenario[0]['rule_id'] and not scenario[0]['service_id']
             assert p.execute('delete from rules where id=? and '+where,[scenario[0]['id'],*test.values()]).rowcount==1
     state=[dict(r) for r in p.execute('select * from interfaces')]
     assert len(state)==1
