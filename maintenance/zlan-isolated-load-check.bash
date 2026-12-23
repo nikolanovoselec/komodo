@@ -11,7 +11,7 @@ ip link set lo up
 ip link add eth0 type veth peer name probepeer
 ip address add 198.18.0.1/30 dev eth0
 ip link set eth0 up
-unshare --net sleep 25 &
+unshare --net sleep 105 &
 peer=$!
 trap "kill $peer 2>/dev/null || :" EXIT
 for ((j=0;j<20;j++)); do
@@ -31,7 +31,9 @@ for ((j=0;j<20;j++)); do
  sleep .05
 done
 nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null http://198.18.0.1:18765/
-/usr/sbin/zfw --init-tc eth0 >/dev/null
+if timeout -k 3s 28s /usr/sbin/zfw --init-tc eth0 >/dev/null; then :; else
+  rc=$?; printf "ZLAN_ISOLATED_ATTACH_EXIT %s\n" "$rc"; exit "$rc"
+fi
 [[ -n $(tc filter show dev eth0 ingress) ]]
 if nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null http://198.18.0.1:18765/ 2>/dev/null; then
  printf "ZLAN_ISOLATED_ATTACH_PASSED_CONNECTION\n"
