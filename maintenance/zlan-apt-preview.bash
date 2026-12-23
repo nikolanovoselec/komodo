@@ -7,7 +7,6 @@ umask 077
 host=${1:?expected guest hostname}
 mode=${2:-preview}
 [[ $mode = preview || $mode = install-disabled ]]
-[[ $mode != install-disabled || $host = middleware ]]
 case "$host" in
   middleware) ip=192.168.5.148; os=ubuntu:24.04 ;;
   mediaservers) ip=192.168.2.205; os=debian:13 ;;
@@ -114,8 +113,15 @@ fi
 awk '/^Inst /{n++;print $2,$3}END{print "ZLAN_APT_SIMULATION_OK",n+0}' "$base/plan"
 [[ $mode = install-disabled ]] || exit 0
 mapfile -t packages < <(awk '/^Inst /{print $2}' "$base/plan" | sort)
-expected=(filebeat isa-support isc-dhcp-server libevent-2.1-7t64 libevent-pthreads-2.1-7t64 libhiredis1.1.0 libhyperscan5 libluajit-5.1-common libnet1 libnetfilter-queue1 sse3-support suricata zfw zlan-firewall zlan-router)
-[[ "${packages[*]}" = "${expected[*]}" ]]
+if [[ $host = middleware ]]; then
+  expected=(filebeat isa-support isc-dhcp-server libevent-2.1-7t64 libevent-pthreads-2.1-7t64 libhiredis1.1.0 libhyperscan5 libluajit-5.1-common libnet1 libnetfilter-queue1 sse3-support suricata zfw zlan-firewall zlan-router)
+  [[ "${packages[*]}" = "${expected[*]}" ]]
+else
+  [[ $(dpkg-query -W -f='${Version}' libevent-core-2.1-7t64) = '2.1.13-stable-1~deb13u1' ]]
+  for p in "${packages[@]}"; do
+    [[ $p =~ ^(zlan-firewall|zlan-router|zfw|filebeat|suricata|isc-dhcp-server|isa-support|sse3-support|python3-(packaging|yaml)|lib(event|hiredis|hyperscan|pcre|htp|luajit|net1|netfilter|nfnetlink|nettle|bpf|pcap|unwind|yaml|magic|jansson|lz4|maxminddb|cap-ng)[a-z0-9.+-]*)$ ]]
+  done
+fi
 [[ ! -e /usr/sbin/policy-rc.d && ! -L /usr/sbin/policy-rc.d ]]
 [[ ! -e /opt/openziti/zlan/etc/config.yml ]]
 [[ -z $(tc filter show dev eth0 ingress) && -z $(tc filter show dev eth0 egress) ]]

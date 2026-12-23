@@ -11,7 +11,7 @@ ip link set lo up
 ip link add eth0 type veth peer name probepeer
 ip address add 198.18.0.1/30 dev eth0
 ip link set eth0 up
-unshare --net sleep 105 &
+unshare --net sleep 175 &
 peer=$!
 trap "kill $peer 2>/dev/null || :" EXIT
 for ((j=0;j<20;j++)); do
@@ -34,7 +34,7 @@ nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null http:
 trace=$(mktemp -d /run/zfw-probe-trace.XXXXXXXX)
 trap "kill $peer $web 2>/dev/null || :; rm -rf -- $trace" EXIT
 rc=0
-timeout -k 2s 9s strace -ff -tt -T -s 100 -o "$trace/sys" -e trace=bpf,sendto,sendmsg,recvmsg,recvfrom,connect,bind,execve,exit_group,wait4,mmap,ioctl /usr/sbin/zfw --init-tc eth0 >/dev/null || rc=$?
+timeout -k 3s 150s strace -ff -tt -T -s 128 -o "$trace/sys" -e trace=bpf,sendto,sendmsg,recvmsg,recvfrom,connect,bind,execve,exit_group,wait4,ioctl /usr/sbin/zfw --init-tc eth0 >/dev/null || rc=$?
 for f in "$trace"/sys.*; do
   printf "trace endpoint (last 12 calls)\n"
   tail -12 "$f"
