@@ -13,7 +13,9 @@ grep -qx 'CapabilityBoundingSet=~CAP_NET_ADMIN CAP_NET_RAW CAP_SYS_ADMIN CAP_BPF
 systemctl stop zlan-router
 python3 - "$f" <<'PY'
 import pathlib,sys
-f=pathlib.Path(sys.argv[1]);s=f.read_text();assert '  - binding: edge\n' not in s and '  - binding: tunnel\n' not in s and s.count('\nweb:\n')==1
+f=pathlib.Path(sys.argv[1]);s=f.read_text();assert s.count('\nlisteners:\n')==s.count('\nweb:\n')==1
+listeners=s.split('\nlisteners:\n',1)[1].split('\nweb:\n',1)[0]
+assert '  - binding: edge\n' not in listeners and '  - binding: tunnel\n' not in listeners
 edge='''  - binding: edge
     address: tls:127.0.0.1:18443
     options:
