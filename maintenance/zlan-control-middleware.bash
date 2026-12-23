@@ -10,13 +10,22 @@ grep -qx 'CapabilityBoundingSet=~CAP_NET_ADMIN CAP_NET_RAW CAP_SYS_ADMIN CAP_BPF
 ! systemctl is-active --quiet ziti-firewall
 [[ -z $(tc filter show dev eth0 ingress) && -z $(tc filter show dev eth0 egress) ]]
 [[ -z $(ss -Hln '( sport = :18443 or sport = :8081 )') ]]
+[[ ${1:-} =~ ^[0-9a-f]{64}$ && $(sha256sum "$f" | cut -d ' ' -f1) = "$1" ]]
 systemctl stop zlan-router
 python3 - "$f" <<'PY'
 import pathlib,sys
 f=pathlib.Path(sys.argv[1]);s=f.read_text();assert s.count('\nlisteners:\n')==s.count('\nweb:\n')==1
 listeners=s.split('\nlisteners:\n',1)[1].split('\nweb:\n',1)[0]
-assert '  - binding: edge\n' not in listeners and '  - binding: tunnel\n' not in listeners
-edge='''  - binding: edge
+assert '  - binding: tunnel\n' not in listeners
+if '  - binding: edge\n' in listeners:
+    i=listeners.index('  - binding: edge\n')
+    assert 'address: tls:127.0.0.1:18443\n' in listeners[i:]
+    s=s[:s.index('\nlisteners:\n')+len('\nlisteners:\n')+i]+s[s.index('\nweb:\n'):]
+# Explicit mode prevents the router from selecting its default tproxy/DNS.
+edge='''  - binding: tunnel
+    options:
+      mode: none
+  - binding: edge
     address: tls:127.0.0.1:18443
     options:
       advertise: 127.0.0.1:18443
@@ -25,11 +34,13 @@ edge='''  - binding: edge
 '''
 f.write_text(s.replace('\nweb:\n','\n'+edge+'\nweb:\n'));f.chmod(0o600)
 PY
+if ! grep -qx 'StartLimitBurst=3' "$d"; then
 cat >> "$d" <<'DROPIN'
 [Unit]
 StartLimitIntervalSec=100
 StartLimitBurst=3
 DROPIN
+fi
 systemctl daemon-reload
 systemctl reset-failed zlan-router || :
 systemctl start zlan-router
