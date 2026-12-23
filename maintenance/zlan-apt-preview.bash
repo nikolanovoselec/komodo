@@ -118,9 +118,8 @@ if [[ $host = middleware ]]; then
   [[ "${packages[*]}" = "${expected[*]}" ]]
 else
   [[ $(dpkg-query -W -f='${Version}' libevent-core-2.1-7t64) = '2.1.13-stable-1~deb13u1' ]]
-  for p in "${packages[@]}"; do
-    [[ $p =~ ^(zlan-firewall|zlan-router|zfw|filebeat|suricata|isc-dhcp-server|isa-support|sse3-support|python3-(packaging|yaml)|lib(event|hiredis|hyperscan|pcre|htp|luajit|net1|netfilter|nfnetlink|nettle|bpf|pcap|unwind|yaml|magic|jansson|lz4|maxminddb|cap-ng)[a-z0-9.+-]*)$ ]]
-  done
+  expected=(filebeat isa-support isc-dhcp-server libevent-2.1-7t64 libevent-pthreads-2.1-7t64 libfdt1 libhiredis1.1.0 libhwloc15 libhyperscan5 libnet1 libnetfilter-log1 libnetfilter-queue1 libpcap0.8t64 librte-bus-pci25 librte-bus-vdev25 librte-eal25 librte-ethdev25 librte-hash25 librte-ip-frag25 librte-kvargs25 librte-log25 librte-mbuf25 librte-mempool25 librte-meter25 librte-net25 librte-net-bond25 librte-pci25 librte-rcu25 librte-ring25 librte-sched25 librte-telemetry25 libunwind8 libxdp1 libyaml-0-2 sse3-support sse4.2-support suricata zfw zlan-firewall zlan-router)
+  [[ "${packages[*]}" = "${expected[*]}" ]]
 fi
 [[ ! -e /usr/sbin/policy-rc.d && ! -L /usr/sbin/policy-rc.d ]]
 [[ ! -e /opt/openziti/zlan/etc/config.yml ]]
