@@ -31,8 +31,16 @@ for ((j=0;j<20;j++)); do
  sleep .05
 done
 nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null http://198.18.0.1:18765/
-if timeout -k 3s 28s /usr/sbin/zfw --init-tc eth0 >/dev/null; then :; else
-  rc=$?; printf "ZLAN_ISOLATED_ATTACH_EXIT %s\n" "$rc"; exit "$rc"
+trace=$(mktemp -d /run/zfw-probe-trace.XXXXXXXX)
+trap "kill $peer $web 2>/dev/null || :; rm -rf -- $trace" EXIT
+rc=0
+timeout -k 2s 9s strace -ff -tt -T -s 100 -o "$trace/sys" -e trace=bpf,sendto,sendmsg,recvmsg,recvfrom,connect,bind,execve,exit_group,wait4,mmap,ioctl /usr/sbin/zfw --init-tc eth0 >/dev/null || rc=$?
+for f in "$trace"/sys.*; do
+  printf "trace endpoint (last 12 calls)\n"
+  tail -12 "$f"
+done
+if [[ $rc != 0 ]]; then
+  printf "ZLAN_ISOLATED_ATTACH_EXIT %s\n" "$rc"; exit "$rc"
 fi
 [[ -n $(tc filter show dev eth0 ingress) ]]
 if nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null http://198.18.0.1:18765/ 2>/dev/null; then
