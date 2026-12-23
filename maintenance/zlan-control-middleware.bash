@@ -16,15 +16,19 @@ python3 - "$f" <<'PY'
 import pathlib,sys
 f=pathlib.Path(sys.argv[1]);s=f.read_text();assert s.count('\nlisteners:\n')==s.count('\nweb:\n')==1
 listeners=s.split('\nlisteners:\n',1)[1].split('\nweb:\n',1)[0]
-assert '  - binding: tunnel\n' not in listeners
-if '  - binding: edge\n' in listeners:
+if '  - binding: tunnel\n' in listeners:
+    i=listeners.index('  - binding: tunnel\n')
+    assert '      mode: none\n' in listeners[i:] and 'address: tls:127.0.0.1:18443\n' in listeners[i:]
+    s=s[:s.index('\nlisteners:\n')+len('\nlisteners:\n')+i]+s[s.index('\nweb:\n'):]
+elif '  - binding: edge\n' in listeners:
     i=listeners.index('  - binding: edge\n')
     assert 'address: tls:127.0.0.1:18443\n' in listeners[i:]
     s=s[:s.index('\nlisteners:\n')+len('\nlisteners:\n')+i]+s[s.index('\nweb:\n'):]
-# Explicit mode prevents the router from selecting its default tproxy/DNS.
+# The vendor build accepts hosting mode without client interception. This
+# staging router has no application hosting roles or services assigned.
 edge='''  - binding: tunnel
     options:
-      mode: none
+      mode: host
   - binding: edge
     address: tls:127.0.0.1:18443
     options:
