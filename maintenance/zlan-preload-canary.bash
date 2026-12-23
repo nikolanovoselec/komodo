@@ -30,7 +30,7 @@ one
 timeout -k 2s 20s zfw --init-tc zlanprep >/dev/null
 # Match the package rules model in a test network only. The probe peer is not a live host.
 for proto in tcp udp; do
- zfw -I -c 0.0.0.0 -m 0 -o 0.0.0.0 -n 0 -l 1 -h 65535 -t 0 -p "$proto" >/dev/null
+ zfw -I -c 0.0.0.0 -m 0 -o 0.0.0.0 -n 0 -l 1 -h 65535 -t 0 -p "$proto" -N eth0 >/dev/null
 done
 one
 test -z "$(tc filter show dev eth0 ingress)"
