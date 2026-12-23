@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Exercise the packaged zfw engine away from any production network or maps.
 set -Eeuo pipefail
-[[ $(id -u) = 0 && $(hostname -s) = middleware ]]
+target=${1:-middleware}
+[[ $target = middleware || $target = mediaservers ]]
+[[ $(id -u) = 0 && $(hostname -s) = "$target" ]]
 exec unshare --mount --propagation private --net bash -Eeuo pipefail -c '
 [[ $(readlink /proc/self/ns/net) != $(readlink /proc/1/ns/net) ]]
 [[ $(readlink /proc/self/ns/mnt) != $(readlink /proc/1/ns/mnt) ]]
@@ -34,11 +36,17 @@ nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null http:
 trace=$(mktemp -d /run/zfw-probe-trace.XXXXXXXX)
 trap "kill $peer $web 2>/dev/null || :; rm -rf -- $trace" EXIT
 rc=0
-timeout -k 3s 150s strace -ff -tt -T -s 128 -o "$trace/sys" -e trace=bpf,sendto,sendmsg,recvmsg,recvfrom,connect,bind,execve,exit_group,wait4,ioctl /usr/sbin/zfw --init-tc eth0 >/dev/null || rc=$?
-for f in "$trace"/sys.*; do
+start=$(date +%s)
+if command -v strace >/dev/null; then
+ timeout -k 3s 150s strace -ff -tt -T -s 128 -o "$trace/sys" -e trace=bpf,sendto,sendmsg,recvmsg,recvfrom,connect,bind,execve,exit_group,wait4,ioctl /usr/sbin/zfw --init-tc eth0 >/dev/null || rc=$?
+ for f in "$trace"/sys.*; do
   printf "trace endpoint (last 12 calls)\n"
   tail -12 "$f"
-done
+ done
+else
+ timeout -k 3s 150s /usr/sbin/zfw --init-tc eth0 >/dev/null || rc=$?
+fi
+printf "ZLAN_LOADER_SECONDS %s\n" "$(( $(date +%s) - start ))"
 if [[ $rc != 0 ]]; then
   printf "ZLAN_ISOLATED_ATTACH_EXIT %s\n" "$rc"; exit "$rc"
 fi
@@ -48,4 +56,8 @@ if nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null ht
 else
  printf "ZLAN_ISOLATED_ATTACH_BLOCKED_CONNECTION\n"
 fi
+# Acceptance test for staged maps only, in the isolated peer subnet and test port.
+/usr/sbin/zfw -I -c 198.18.0.1 -m 32 -o 198.18.0.2 -n 32 -l 18765 -h 18765 -t 0 -p tcp -N eth0 >/dev/null
+nsenter -t "$peer" -n -- curl --noproxy "*" -fsS --max-time 2 -o /dev/null http://198.18.0.1:18765/
+printf "ZLAN_ISOLATED_ALLOW_VERIFIED\n"
 '
