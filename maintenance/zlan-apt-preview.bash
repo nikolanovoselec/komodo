@@ -5,6 +5,9 @@ set -Eeuo pipefail
 export LC_ALL=C
 umask 077
 host=${1:?expected guest hostname}
+mode=${2:-preview}
+[[ $mode = preview || $mode = install-disabled ]]
+[[ $mode != install-disabled || $host = middleware ]]
 case "$host" in
   middleware) ip=192.168.5.148; os=ubuntu:24.04 ;;
   mediaservers) ip=192.168.2.205; os=debian:13 ;;
@@ -23,6 +26,9 @@ auth=$(mktemp /run/zlan-apt-auth.XXXXXXXX)
 trap 'rm -rf -- "$base"; rm -f -- "$auth"' EXIT
 chmod 0755 "$base"
 mkdir -p "$base/lists/partial" "$base/cache/archives/partial" "$base/sources" "$base/preferences"
+chmod 0755 "$base/lists" "$base/cache" "$base/cache/archives" "$base/sources" "$base/preferences"
+chown _apt:root "$base/lists/partial" "$base/cache/archives/partial"
+chmod 0700 "$base/lists/partial" "$base/cache/archives/partial"
 install -m 0600 /dev/stdin "$auth"
 [[ -s "$auth" ]]
 # Vendor PGP key arrives over authenticated TLS from its published repository key endpoint.
@@ -99,9 +105,41 @@ else
   want=1:8.0.8-1~bpo13+2
 fi
 apt-cache "${options[@]}" policy zlan-firewall zlan-router zfw filebeat suricata
-apt-get "${options[@]}" -s --no-install-recommends --no-remove install zlan-firewall=1.0.25 zlan-router=0.1.1+2.0.6-1 zfw=0.18.2 "suricata=$want" > "$base/plan"
+selection=(zlan-firewall=1.0.25 zlan-router=0.1.1+2.0.6-1 zfw=0.18.2 filebeat=8.19.27 "suricata=$want")
+apt-get "${options[@]}" -s --no-install-recommends --no-remove install "${selection[@]}" > "$base/plan"
 if grep -Eq '^Remv |^Inst [^ ]+ \[' "$base/plan"; then
   sed -n -E '/^Remv |^Inst [^ ]+ \[/p' "$base/plan"
   exit 21
 fi
 awk '/^Inst /{n++;print $2,$3}END{print "ZLAN_APT_SIMULATION_OK",n+0}' "$base/plan"
+[[ $mode = install-disabled ]] || exit 0
+mapfile -t packages < <(awk '/^Inst /{print $2}' "$base/plan" | sort)
+expected=(filebeat isa-support isc-dhcp-server libevent-2.1-7t64 libevent-pthreads-2.1-7t64 libhiredis1.1.0 libhyperscan5 libluajit-5.1-common libnet1 libnetfilter-queue1 sse3-support suricata zfw zlan-firewall zlan-router)
+[[ "${packages[*]}" = "${expected[*]}" ]]
+[[ ! -e /usr/sbin/policy-rc.d && ! -L /usr/sbin/policy-rc.d ]]
+[[ ! -e /opt/openziti/zlan/etc/config.yml ]]
+[[ -z $(tc filter show dev eth0 ingress) && -z $(tc filter show dev eth0 egress) ]]
+# These are new dependency services only; keep them masked persistently for the
+# visibility-only deployment. Keep package install scripts from starting units.
+for u in filebeat.service isc-dhcp-server.service isc-dhcp-server6.service suricata.service zlan-suricata-update.timer; do
+  [[ ! -e /etc/systemd/system/$u && ! -L /etc/systemd/system/$u ]]
+  ! systemctl is-active --quiet "$u"
+done
+apt-get "${options[@]}" -y -d --no-install-recommends --no-remove install "${selection[@]}"
+# Recheck after downloading and disallow any unnoticed config change.
+apt-get "${options[@]}" -s --no-install-recommends --no-remove install "${selection[@]}" > "$base/plan2"
+cmp -s "$base/plan" "$base/plan2"
+systemctl mask filebeat.service isc-dhcp-server.service isc-dhcp-server6.service suricata.service zlan-suricata-update.timer
+cat > /usr/sbin/policy-rc.d <<'POLICY'
+#!/bin/sh
+# owned by Komodo zLAN install-disabled maintenance
+exit 101
+POLICY
+chmod 0755 /usr/sbin/policy-rc.d
+trap 'if grep -qx "# owned by Komodo zLAN install-disabled maintenance" /usr/sbin/policy-rc.d 2>/dev/null; then rm -f /usr/sbin/policy-rc.d; fi; rm -rf -- "$base"; rm -f -- "$auth"' EXIT
+NEEDRESTART_SUSPEND=1 DEBIAN_FRONTEND=noninteractive apt-get "${options[@]}" --no-download -y --no-install-recommends --no-remove install "${selection[@]}"
+systemctl disable zlan-router.service
+for u in zlan-router ziti-firewall filebeat suricata isc-dhcp-server isc-dhcp-server6 zlan-suricata-update.timer; do ! systemctl is-active --quiet "$u"; done
+[[ -z $(tc filter show dev eth0 ingress) && -z $(tc filter show dev eth0 egress) ]]
+dpkg-query -W -f='${Package} ${Version}\n' zlan-firewall zlan-router zfw
+printf 'ZLAN_PACKAGES_INSTALLED_INACTIVE\n'
