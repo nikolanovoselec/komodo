@@ -26,7 +26,7 @@ rollback() {
   printf 'ROLLED_BACK\n' > "$dir/status"
 }
 if [[ $mode = rollback ]]; then rollback; exit; fi
-[[ $mode = activate ]]
+[[ $mode = activate || $mode = attach-only ]]
 [[ ! -e $dir && ! -L $dir ]]
 ip -4 -o addr show dev "$iface" | grep -Fq " $ip/"
 [[ -z $(tc filter show dev "$iface" ingress) && -z $(tc filter show dev "$iface" egress) ]]
@@ -80,6 +80,7 @@ timeout -k 4s 150s zfw --init-tc "$iface"
 [[ -n $(tc filter show dev "$iface" ingress) && -n $(tc filter show dev "$iface" egress) ]]
 # Keep the inert dummy up until rollback to avoid vendor state hooks on deletion.
 printf 'ATTACHED\n' > "$dir/status"
+if [[ $mode = attach-only ]]; then exit 0; fi
 systemctl start ziti-firewall.service
 systemctl is-active --quiet ziti-firewall.service
 curl -fsS --max-time 4 --cacert "$router/certs/edge-router-ca-chain.cert.pem" -o /dev/null https://127.0.0.1:8081/health-checks
