@@ -8,7 +8,10 @@ exec unshare --mount --propagation private --net bash -Eeuo pipefail -c '
 [[ $(readlink /proc/self/ns/net) != $(readlink /proc/1/ns/net) ]]
 [[ $(readlink /proc/self/ns/mnt) != $(readlink /proc/1/ns/mnt) ]]
 mount -t bpf -o nosuid,nodev,noexec bpf /sys/fs/bpf
+mount -t tmpfs -o mode=0700,nosuid,nodev,noexec,size=16M tmpfs /opt/openziti/etc
+mount -t tmpfs -o mode=1777,nosuid,nodev,noexec,size=16M tmpfs /tmp
 [[ $(stat -fc %T /sys/fs/bpf) = bpf_fs && -z $(ls -A /sys/fs/bpf) ]]
+[[ $(stat -fc %T /opt/openziti/etc) = tmpfs && -z $(ls -A /opt/openziti/etc) ]]
 ip link set lo up
 ip link add eth0 type veth peer name probepeer
 ip address add 198.18.0.1/30 dev eth0
