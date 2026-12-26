@@ -1,0 +1,20 @@
+.:53 {
+    bind 172.30.252.3
+    view ziti_media {
+        expr name() matches '(?i)^mediaservers[.]lan[.]$'
+    }
+    forward . 172.30.252.4:1053 {
+        prefer_udp
+        max_fails 0
+        max_concurrent 128
+    }
+    errors
+}
+.:53 {
+    bind 172.30.252.3
+    forward . 192.168.5.162 192.168.5.92 {
+        policy sequential
+        max_concurrent 256
+    }
+    errors
+}

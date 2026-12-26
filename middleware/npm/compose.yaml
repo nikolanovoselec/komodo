@@ -3,10 +3,7 @@ services:
     image: 'jc21/nginx-proxy-manager:2.17.1'
     restart: unless-stopped
     container_name: middleware_npm
-    #dns:
-    #  - 100.64.0.2
-    #  - 192.168.5.162
-    #  - 192.168.5.92
+    dns: [172.30.252.3]
     ports:
       - '80:80' #Public HTTP Port
       - '443:443' #Public HTTPS Port
@@ -17,8 +14,80 @@ services:
       - /docker/configs/npm/data:/data
       - /docker/configs/npm/letsencrypt:/etc/letsencrypt
     networks:
-      - proxy
+      proxy:
+        gw_priority: 100
+      npm_intercept:
+        ipv4_address: 172.30.252.2
+        interface_name: intercept0
+
+  ziti_intercept:
+    build: ./intercept
+    image: local/npm-ziti-network:2.0.9-1
+    container_name: middleware_npm_ziti_intercept
+    restart: unless-stopped
+    entrypoint: [/usr/local/bin/gateway.sh]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, DAC_READ_SEARCH]
+    security_opt: ['no-new-privileges:true']
+    read_only: true
+    tmpfs: [/run, /tmp]
+    sysctls:
+      net.ipv4.ip_forward: '0'
+    volumes:
+      - media_dial_identity:/identity:ro
+    networks:
+      proxy:
+        gw_priority: 100
+      npm_intercept:
+        ipv4_address: 172.30.252.4
+        interface_name: intercept0
+
+  ziti_dns:
+    image: coredns/coredns:1.14.2@sha256:e7e6440cfd1e919280958f5b5a6ab2b184d385bba774c12ad2a9e1e4183f90d9
+    container_name: middleware_npm_ziti_dns
+    command: [-conf, /Corefile]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
+    read_only: true
+    volumes:
+      - ./intercept/Corefile:/Corefile:ro
+    networks:
+      proxy:
+        gw_priority: 100
+      npm_intercept:
+        ipv4_address: 172.30.252.3
+
+  ziti_route:
+    image: local/npm-ziti-network:2.0.9-1
+    pull_policy: never
+    container_name: middleware_npm_ziti_route
+    restart: unless-stopped
+    network_mode: service:npm
+    depends_on:
+      npm:
+        condition: service_started
+        restart: true
+      ziti_intercept:
+        condition: service_started
+    entrypoint: [/usr/local/bin/route.sh]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    security_opt: ['no-new-privileges:true']
+    read_only: true
+    tmpfs: [/run, /tmp]
 
 networks:
   proxy:
-      name: proxy
+    name: proxy
+  npm_intercept:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.252.0/29
+
+volumes:
+  media_dial_identity:
+    name: middleware_media_dial_identity
+    external: true
