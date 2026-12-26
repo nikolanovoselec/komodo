@@ -23,6 +23,7 @@ services:
   ziti_intercept:
     build: ./intercept
     image: local/npm-ziti-network:2.0.9-1
+    pull_policy: build
     container_name: middleware_npm_ziti_intercept
     restart: unless-stopped
     entrypoint: [/usr/local/bin/gateway.sh]
