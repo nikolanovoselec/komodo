@@ -5,5 +5,5 @@ services:
     restart: unless-stopped
     network_mode: host
     user: 1000:1000
-    command: tunnel --no-autoupdate --protocol http2 run --token
+    command: tunnel --no-autoupdate run --token
       ${TOKEN} #secret
