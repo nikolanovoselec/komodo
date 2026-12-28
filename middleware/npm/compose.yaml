@@ -72,7 +72,15 @@ services:
         restart: true
       ziti_intercept:
         condition: service_started
-    entrypoint: [/usr/local/bin/route.sh]
+    # Keep guard policy out of the shared gateway image build context.
+    volumes:
+      - type: bind
+        source: ./pool-guard.sh
+        target: /pool-guard.sh
+        read_only: true
+        bind:
+          create_host_path: false
+    entrypoint: [/bin/sh, -ec, 'sh /pool-guard.sh && exec /usr/local/bin/route.sh']
     cap_drop: [ALL]
     cap_add: [NET_ADMIN]
     security_opt: ['no-new-privileges:true']
