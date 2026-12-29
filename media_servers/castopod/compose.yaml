@@ -7,7 +7,7 @@ services:
     #  - 192.168.5.162
     #  - 192.168.5.92
     volumes:
-      - /docker/configs/castopod/media:/var/www/castopod/public/media
+      - /docker/configs/castopod/media:/var/www/html/public/media
     environment:
       MYSQL_DATABASE: castopod
       MYSQL_USER: castopod
@@ -21,7 +21,7 @@ services:
       - castopod
       - castopod-db
     ports:
-      - 127.0.0.1:9000:8000
+      - 127.0.0.1:9000:8080
     restart: unless-stopped
 
   web:
@@ -35,7 +35,7 @@ services:
       - castopod
     volumes:
       - /docker/configs/castopod/media:/var/www/html/media:ro
-      - /docker/configs/castopod/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
     networks:
       - castopod
     ports:
