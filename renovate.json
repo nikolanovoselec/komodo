@@ -35,6 +35,13 @@
   "platformAutomerge": false,
   "packageRules": [
     {
+      "description": "Keep Portainer CE and its agents on the same LTS patch release",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["portainer/agent", "portainer/portainer-ce"],
+      "allowedVersions": "/^2[.]45[.][0-9]+$/",
+      "groupName": "Portainer 2.45 LTS"
+    },
+    {
       "matchManagers": [
         "docker-compose"
       ],
