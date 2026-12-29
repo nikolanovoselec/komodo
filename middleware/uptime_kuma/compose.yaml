@@ -2,11 +2,17 @@ services:
   uptime-kuma:
     restart: unless-stopped
     container_name: middleware_uptime_kuma
-    #dns:
-    #  - 100.64.0.2
+    environment:
+      NODE_OPTIONS: --require=/opt/kuma-media-dns.cjs
     ports:
       - 3001:3001
     volumes:
+      - type: bind
+        source: ./media-dns.cjs
+        target: /opt/kuma-media-dns.cjs
+        read_only: true
+        bind:
+          create_host_path: false
       - /docker/configs/uptime-kuma:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
     image: louislam/uptime-kuma:2.5.13
