@@ -2,18 +2,30 @@ services:
   uptime-kuma:
     restart: unless-stopped
     container_name: middleware_uptime_kuma
-    environment:
-      NODE_OPTIONS: --require=/opt/kuma-media-dns.cjs
     ports:
       - 3001:3001
     volumes:
-      - type: bind
-        source: ./media-dns.cjs
-        target: /opt/kuma-media-dns.cjs
-        read_only: true
-        bind:
-          create_host_path: false
       - /docker/configs/uptime-kuma:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
     image: louislam/uptime-kuma:2.5.13
     network_mode: bridge
+  media-network:
+    build: ./network
+    image: local/kuma-media-network:1.0.0
+    pull_policy: build
+    container_name: middleware_uptime_kuma_network
+    restart: unless-stopped
+    network_mode: service:uptime-kuma
+    depends_on:
+      uptime-kuma:
+        condition: service_started
+        restart: true
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    security_opt: ['no-new-privileges:true']
+    read_only: true
+    healthcheck:
+      test: ['CMD-SHELL', 'nft get element ip kuma_media issuer "{ 192.168.2.205 }" >/dev/null']
+      interval: 10s
+      timeout: 3s
+      retries: 3
