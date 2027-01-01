@@ -1,6 +1,6 @@
 services:
   emby:
-    image: lscr.io/linuxserver/emby:4.10.3.0-ls314
+    image: lscr.io/linuxserver/emby:4.10.3.0-ls315
     container_name: storage_emby
     environment:
       - PUID=1026
